@@ -20,6 +20,8 @@ website:
             text: Fantasy Maps
           - href: personal/coc/index.qmd
             text: Call of Cthulhu
+          - href: personal/battiato/index.qmd
+            text: Battiato's Map
       - href: cv.qmd
         text: CV
 

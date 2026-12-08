@@ -1,0 +1,313 @@
+---
+title: "La geografia di Battiato"
+description: "An interactive map of the places named in Franco Battiato's songs."
+lang: it
+toc: false
+page-layout: full
+resources:
+  - luoghi.json
+  - mappa.json
+---
+
+<p class="bt-lede" id="bt-lede">Caricamento della mappa…</p>
+
+```{=html}
+<div class="bt">
+  <div class="bt-bar" role="group" aria-label="Filtra per decennio">
+    <button type="button" class="bt-chip" data-dec="" aria-pressed="true">Tutti</button>
+    <button type="button" class="bt-chip" data-dec="1970" aria-pressed="false"><span class="bt-dot" data-col="1970"></span>Anni '70</button>
+    <button type="button" class="bt-chip" data-dec="1980" aria-pressed="false"><span class="bt-dot" data-col="1980"></span>Anni '80</button>
+    <button type="button" class="bt-chip" data-dec="1990" aria-pressed="false"><span class="bt-dot" data-col="1990"></span>Anni '90</button>
+    <button type="button" class="bt-chip" data-dec="2000" aria-pressed="false"><span class="bt-dot" data-col="2000"></span>Anni 2000</button>
+    <button type="button" class="bt-chip" data-dec="2010" aria-pressed="false"><span class="bt-dot" data-col="2010"></span>Anni 2010</button>
+    <select class="form-select form-select-sm bt-select" id="bt-album" aria-label="Album"><option value="">Tutti gli album</option></select>
+    <span class="bt-count" id="bt-count"></span>
+  </div>
+
+  <div class="bt-grid">
+    <div class="bt-card bt-mapcard">
+      <div class="bt-map" id="bt-map"></div>
+      <div class="bt-zoom" aria-label="Zoom della mappa">
+        <button type="button" data-zoom="in" aria-label="Ingrandisci">+</button>
+        <button type="button" data-zoom="out" aria-label="Riduci">&minus;</button>
+        <button type="button" data-zoom="reset" aria-label="Vista intera">&#10226;</button>
+      </div>
+      <p class="bt-maphint">Trascina e usa la rotella (o due dita) per esplorare. Il colore indica il decennio della prima citazione.</p>
+    </div>
+    <div class="bt-card bt-detail" id="bt-detail-card">
+      <p class="bt-hint" id="bt-hint">Tocca un pin sulla mappa, o una riga della tabella qui sotto, per vedere in quali canzoni compare il luogo, con una nota sul contesto e il link per leggere il testo.</p>
+      <div id="bt-detail"></div>
+    </div>
+  </div>
+
+  <div class="bt-grid2">
+    <div class="bt-card">
+      <h2 class="bt-h2">Citazioni di luoghi per decennio</h2>
+      <div class="bt-bars" id="bt-bars"></div>
+    </div>
+    <div class="bt-card">
+      <h2 class="bt-h2">I luoghi che tornano in più canzoni</h2>
+      <ul class="bt-list" id="bt-ricorrenti"></ul>
+    </div>
+  </div>
+
+  <div class="bt-card bt-tablecard">
+    <h2 class="bt-h2">Tutte le citazioni</h2>
+    <div class="bt-tablewrap">
+      <table class="bt-table">
+        <thead><tr><th>Anno</th><th>Canzone</th><th>Album</th><th>Luogo</th><th>Contesto</th></tr></thead>
+        <tbody id="bt-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="bt-foot">
+    <summary>Come è stata costruita la mappa</summary>
+    <p>I luoghi sono stati raccolti leggendo i testi delle canzoni di Franco Battiato e incrociandoli con l'elenco di Wikivoyage «Luoghi delle canzoni di Franco Battiato». Sono esclusi le cover (Fleurs), le versioni in altre lingue e i luoghi immaginari (Atlantide, Fortezza Bastiani).</p>
+    <p>Le note di contesto sono parafrasi, non citazioni: i testi sono protetti da diritto d'autore, quindi ogni scheda rimanda a una ricerca su Musixmatch, che li pubblica su licenza. Per regioni, paesi e mari il pin è in un punto rappresentativo, non esatto. La raccolta copre gli album dal 1973 al 2012 ma non è esaustiva.</p>
+    <p>Confini dei paesi: Natural Earth (pubblico dominio), tramite il pacchetto world-atlas.</p>
+  </details>
+</div>
+
+<style>
+  .bt-lede { font-size: 1.15rem; color: #555; max-width: 62ch; }
+  .bt-lede b { color: #212529; font-variant-numeric: tabular-nums; }
+  .bt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+  .bt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid #dee2e6; background: #fff; color: #212529; font-size: .85rem; cursor: pointer; }
+  .bt-chip[aria-pressed="true"] { border-color: #212529; box-shadow: inset 0 0 0 1px #212529; }
+  .bt-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+  .bt-select { width: auto; max-width: 100%; }
+  .bt-count { margin-left: auto; font-size: .85rem; color: #6c757d; font-variant-numeric: tabular-nums; }
+  .bt-grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr); gap: 1rem; align-items: start; }
+  .bt-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; align-items: start; }
+  @media (max-width: 860px) { .bt-grid, .bt-grid2 { grid-template-columns: minmax(0, 1fr); } }
+  .bt-card { background: #fff; border: 1px solid #dee2e6; border-radius: 10px; padding: 1rem 1.1rem; min-width: 0; position: relative; }
+  .bt-mapcard { padding: .5rem; }
+  .bt-tablecard { margin-top: 1rem; }
+  .bt-h2 { font-size: 1rem; font-weight: 600; margin: 0 0 .6rem; border: 0; padding: 0; }
+  .bt-map { position: relative; }
+  .bt-map svg { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
+  .bt-sphere { fill: #f4f6f8; stroke: #dee2e6; }
+  .bt-country { fill: #ced4da; stroke: #fff; }
+  .bt-pin { cursor: pointer; stroke: #fff; fill-opacity: .92; }
+  .bt-pin.bt-sel { stroke: #212529; }
+  .bt-zoom { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .bt-zoom button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #dee2e6; background: #fff; color: #212529; font-size: 16px; line-height: 1; cursor: pointer; }
+  .bt-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #dee2e6; box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 8px; padding: 6px 9px; font-size: .8rem; max-width: 220px; z-index: 5; }
+  .bt-tip span { display: block; color: #6c757d; }
+  .bt-maphint { font-size: .8rem; color: #6c757d; margin: 6px 6px 2px; }
+  .bt-detail h3 { font-size: 1.5rem; margin: 0 0 4px; border: 0; padding: 0; }
+  .bt-sub { color: #6c757d; font-size: .85rem; margin: 0 0 .8rem; }
+  .bt-cit { border-top: 1px solid #e9ecef; padding: .6rem 0; }
+  .bt-cit:first-of-type { border-top: 0; }
+  .bt-song { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .bt-meta { color: #6c757d; font-size: .8rem; margin: 2px 0 4px; }
+  .bt-nota { margin: 0 0 4px; line-height: 1.45; }
+  .bt-link { font-size: .85rem; }
+  .bt-hint { color: #6c757d; margin: 0; }
+  .bt-bars { position: relative; min-height: 160px; }
+  .bt-bars text { font-size: 12px; fill: #6c757d; }
+  .bt-bars text.bt-val { fill: #212529; font-variant-numeric: tabular-nums; }
+  .bt-list { list-style: none; margin: 0; padding: 0; }
+  .bt-list li { display: flex; justify-content: space-between; gap: .5rem; padding: 6px 0; border-top: 1px solid #e9ecef; cursor: pointer; }
+  .bt-list li:first-child { border-top: 0; }
+  .bt-list small { display: block; color: #6c757d; font-size: .8rem; }
+  .bt-list b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bt-tablewrap { overflow: auto; max-height: 520px; }
+  .bt-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .85rem; }
+  .bt-table th { text-align: left; color: #6c757d; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid #dee2e6; position: sticky; top: 0; background: #fff; }
+  .bt-table td { padding: 7px 8px; border-bottom: 1px solid #e9ecef; vertical-align: top; }
+  .bt-table tbody tr { cursor: pointer; }
+  .bt-table tbody tr:hover, .bt-table tbody tr.bt-on { background: #f4f6f8; }
+  .bt-foot { margin-top: 1.5rem; font-size: .85rem; color: #6c757d; }
+  .bt-foot summary { cursor: pointer; color: #212529; }
+  .bt-foot p { max-width: 70ch; margin-top: .5rem; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(function () {
+  const DECS = ['1970', '1980', '1990', '2000', '2010'];
+  const COLORS = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1'];
+  const NOMI = { 1970: "Anni '70", 1980: "Anni '80", 1990: "Anni '90", 2000: 'Anni 2000', 2010: 'Anni 2010' };
+  const col = (d) => COLORS[Math.max(0, DECS.indexOf(String(d)))];
+  const S = { dec: '', album: '', sel: null, k: 1, rows: [], world: null };
+  const $ = (id) => document.getElementById(id);
+  const filtra = () => S.rows.filter((r) => (!S.dec || r.decennio === S.dec) && (!S.album || r.album === S.album));
+  const plur = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+
+  document.querySelectorAll('.bt-dot[data-col]').forEach((d) => { d.style.background = col(d.dataset.col); });
+
+  // ---------- mappa ----------
+  const mapEl = $('bt-map');
+  const svg = d3.select(mapEl).append('svg').attr('role', 'img').attr('aria-label', 'Mappa del mondo con i luoghi citati nelle canzoni di Franco Battiato');
+  const g = svg.append('g');
+  const sphere = g.append('path').attr('class', 'bt-sphere');
+  const land = g.append('g');
+  const pins = g.append('g');
+  const tip = d3.select(mapEl).append('div').attr('class', 'bt-tip').style('display', 'none');
+  let proj, W = 0, H = 0, groups = [];
+  const zoom = d3.zoom().scaleExtent([1, 16]).on('zoom', (ev) => {
+    S.k = ev.transform.k;
+    g.attr('transform', ev.transform);
+    pins.selectAll('circle').attr('r', (d) => d.r / S.k).attr('stroke-width', (d) => (d.luogo === S.sel ? 2.2 : 1) / S.k);
+    land.selectAll('path').attr('stroke-width', 0.5 / S.k);
+    tip.style('display', 'none');
+  });
+  svg.call(zoom);
+  document.querySelectorAll('.bt-zoom button').forEach((b) => b.addEventListener('click', () => {
+    const t = svg.transition().duration(250);
+    if (b.dataset.zoom === 'in') t.call(zoom.scaleBy, 1.7);
+    else if (b.dataset.zoom === 'out') t.call(zoom.scaleBy, 1 / 1.7);
+    else t.call(zoom.transform, d3.zoomIdentity);
+  }));
+  const focus = (luogo) => {
+    const p = groups.find((x) => x.luogo === luogo);
+    if (!p) return;
+    const [x, y] = proj([p.lon, p.lat]);
+    svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(Math.max(S.k, 3)).translate(-x, -y));
+  };
+
+  function drawMap() {
+    const w = Math.max(280, Math.round(mapEl.clientWidth || 600)), h = Math.round(w * (w < 600 ? 0.7 : 0.52));
+    if (w !== W) { W = w; H = h; zoom.extent([[0, 0], [w, h]]).translateExtent([[0, 0], [w, h]]); }
+    svg.attr('viewBox', `0 0 ${w} ${h}`);
+    proj = d3.geoNaturalEarth1().fitExtent([[2, 2], [w - 2, h - 2]], { type: 'Sphere' });
+    const path = d3.geoPath(proj);
+    sphere.attr('d', path({ type: 'Sphere' }));
+    land.selectAll('path').data(S.world ? S.world.features : []).join('path').attr('class', 'bt-country').attr('d', path).attr('stroke-width', 0.5 / S.k);
+    groups = d3.groups(filtra(), (r) => r.luogo).map(([luogo, rs]) => {
+      const primo = d3.min(rs, (r) => r.anno), n = new Set(rs.map((r) => r.canzone)).size;
+      return { luogo, lat: rs[0].lat, lon: rs[0].lon, n, primo, dec: String(Math.floor(primo / 10) * 10), r: 3.6 + 1.9 * Math.sqrt(n) };
+    }).sort((a, b) => b.n - a.n);
+    const showTip = (ev, d) => {
+      const [x, y] = d3.pointer(ev, mapEl);
+      tip.style('display', 'block').html('');
+      tip.append('strong').text(d.luogo);
+      tip.append('span').text(`${plur(d.n, 'canzone', 'canzoni')} · dal ${d.primo}`);
+      const tw = tip.node().offsetWidth || 160;
+      tip.style('left', `${Math.min(Math.max(4, x + 12), mapEl.clientWidth - tw - 4)}px`).style('top', `${Math.max(4, y - 44)}px`);
+    };
+    pins.selectAll('circle').data(groups, (d) => d.luogo).join('circle')
+      .attr('class', (d) => 'bt-pin' + (d.luogo === S.sel ? ' bt-sel' : ''))
+      .attr('cx', (d) => proj([d.lon, d.lat])[0]).attr('cy', (d) => proj([d.lon, d.lat])[1])
+      .attr('r', (d) => d.r / S.k).attr('stroke-width', (d) => (d.luogo === S.sel ? 2.2 : 1) / S.k)
+      .style('fill', (d) => col(d.dec)).attr('tabindex', 0)
+      .attr('aria-label', (d) => `${d.luogo}, ${plur(d.n, 'canzone', 'canzoni')}`)
+      .on('pointerenter pointermove', showTip).on('pointerleave', () => tip.style('display', 'none'))
+      .on('click', (ev, d) => { ev.stopPropagation(); select(d.luogo, false); })
+      .on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(d.luogo, false); } });
+    pins.selectAll('.bt-sel').raise();
+    if (!S.started) {
+      S.started = true;
+      if (w < 600) { const [cx, cy] = proj([22, 32]); svg.call(zoom.transform, d3.zoomIdentity.translate(w / 2, h / 2).scale(2).translate(-cx, -cy)); }
+    }
+  }
+
+  // ---------- dettaglio ----------
+  function drawDetail() {
+    const box = d3.select('#bt-detail').html('');
+    const rs = S.sel ? S.rows.filter((r) => r.luogo === S.sel).sort((a, b) => a.anno - b.anno) : [];
+    $('bt-hint').hidden = rs.length > 0;
+    if (!rs.length) return;
+    box.append('h3').text(rs[0].luogo);
+    box.append('p').attr('class', 'bt-sub').text(`${rs[0].area} · ${plur(new Set(rs.map((r) => r.canzone)).size, 'canzone', 'canzoni')}`);
+    rs.forEach((r) => {
+      const c = box.append('div').attr('class', 'bt-cit');
+      const s = c.append('div').attr('class', 'bt-song');
+      s.append('span').attr('class', 'bt-dot').style('background', col(r.decennio));
+      s.append('span').text(r.canzone);
+      c.append('div').attr('class', 'bt-meta').text(`${r.album} · ${r.anno}`);
+      c.append('p').attr('class', 'bt-nota').text(r.nota);
+      if (/^https:\/\//.test(r.testo_url)) c.append('a').attr('class', 'bt-link').attr('href', r.testo_url).attr('target', '_blank').attr('rel', 'noopener').text('Leggi il testo su Musixmatch ↗');
+    });
+  }
+
+  // ---------- tabella e conteggio ----------
+  function drawTable() {
+    const rs = filtra().slice().sort((a, b) => a.anno - b.anno || a.canzone.localeCompare(b.canzone, 'it') || a.luogo.localeCompare(b.luogo, 'it'));
+    d3.select('#bt-tbody').selectAll('tr').data(rs, (r) => r.id).join('tr')
+      .attr('class', (r) => (r.luogo === S.sel ? 'bt-on' : null)).attr('tabindex', 0)
+      .each(function (r) { d3.select(this).selectAll('td').data([r.anno, r.canzone, r.album, r.luogo, r.nota]).join('td').text((v) => v); })
+      .on('click', (ev, r) => select(r.luogo, true))
+      .on('keydown', (ev, r) => { if (ev.key === 'Enter') select(r.luogo, true); });
+    $('bt-count').textContent = `${plur(new Set(rs.map((r) => r.luogo)).size, 'luogo', 'luoghi')} · ${plur(rs.length, 'citazione', 'citazioni')}`;
+  }
+
+  // ---------- grafici fissi ----------
+  function drawBars() {
+    const el = $('bt-bars');
+    const data = DECS.map((d) => { const rs = S.rows.filter((r) => r.decennio === d); return { d, n: rs.length, l: new Set(rs.map((r) => r.luogo)).size }; });
+    const w = Math.max(240, el.clientWidth || 300), rowH = 30, left = 84, right = 40, h = data.length * rowH + 6;
+    const x = d3.scaleLinear().domain([0, d3.max(data, (r) => r.n) || 1]).range([0, w - left - right]);
+    d3.select(el).html('');
+    const sv = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('width', '100%').attr('role', 'img').attr('aria-label', 'Barre: citazioni di luoghi per decennio');
+    const t = d3.select(el).append('div').attr('class', 'bt-tip').style('display', 'none');
+    const gr = sv.selectAll('g').data(data).join('g').attr('transform', (_, i) => `translate(0,${i * rowH + 3})`);
+    gr.append('text').attr('y', rowH / 2 + 1).attr('dominant-baseline', 'middle').text((r) => NOMI[r.d]);
+    gr.append('rect').attr('x', left).attr('y', 4).attr('rx', 4).attr('height', rowH - 10).attr('width', (r) => Math.max(1, x(r.n))).style('fill', (r) => col(r.d));
+    gr.append('text').attr('class', 'bt-val').attr('x', (r) => left + x(r.n) + 6).attr('y', rowH / 2 + 1).attr('dominant-baseline', 'middle').text((r) => r.n);
+    gr.on('pointerenter pointermove', (ev, r) => {
+      const [px, py] = d3.pointer(ev, el);
+      t.style('display', 'block').html('');
+      t.append('strong').text(NOMI[r.d]);
+      t.append('span').text(`${r.n} citazioni · ${r.l} luoghi diversi`);
+      t.style('left', `${Math.min(px + 10, w - 170)}px`).style('top', `${Math.max(0, py - 40)}px`);
+    }).on('pointerleave', () => t.style('display', 'none'));
+  }
+
+  function drawRicorrenti() {
+    const m = new Map();
+    S.rows.forEach((r) => { if (!m.has(r.luogo)) m.set(r.luogo, new Set()); m.get(r.luogo).add(r.canzone); });
+    const data = [...m].filter(([, s]) => s.size > 1).map(([luogo, s]) => ({ luogo, n: s.size, titoli: [...s].join(' · ') }))
+      .sort((a, b) => b.n - a.n || a.luogo.localeCompare(b.luogo, 'it'));
+    const ul = d3.select('#bt-ricorrenti').html('');
+    data.forEach((r) => {
+      const li = ul.append('li').attr('tabindex', 0);
+      const l = li.append('div');
+      l.append('span').text(r.luogo);
+      l.append('small').text(r.titoli);
+      li.append('b').text(plur(r.n, 'canzone', 'canzoni'));
+      li.on('click', () => select(r.luogo, true)).on('keydown', (ev) => { if (ev.key === 'Enter') select(r.luogo, true); });
+    });
+  }
+
+  function drawLede() {
+    const q = (k) => new Set(S.rows.map((r) => r[k])).size;
+    const anni = S.rows.map((r) => r.anno);
+    const lede = $('bt-lede');
+    lede.textContent = '';
+    const b = (v) => { const e = document.createElement('b'); e.textContent = v; return e; };
+    lede.append(b(q('luogo')), ' luoghi del mondo, citati in ', b(q('canzone')), ' canzoni di ', b(q('album')), ' album, dal ',
+      b(Math.min(...anni)), ' al ', b(Math.max(...anni)), '. Tocca un pin per scoprire dove e come il Maestro li nomina.');
+  }
+
+  function select(luogo, doFocus) {
+    S.sel = luogo;
+    drawMap(); drawDetail(); drawTable();
+    if (doFocus) focus(luogo);
+    const card = $('bt-detail-card');
+    if (card.getBoundingClientRect().top > window.innerHeight * 0.8 || card.getBoundingClientRect().bottom < 0) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  const redraw = () => { drawMap(); drawTable(); drawDetail(); };
+
+  document.querySelectorAll('.bt-chip').forEach((c) => c.addEventListener('click', () => {
+    S.dec = c.dataset.dec || '';
+    document.querySelectorAll('.bt-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    redraw();
+  }));
+  $('bt-album').addEventListener('change', (e) => { S.album = e.target.value; redraw(); });
+
+  Promise.all([fetch('luoghi.json').then((r) => r.json()), fetch('mappa.json').then((r) => r.json())]).then(([rows, world]) => {
+    S.rows = rows.map((r) => ({ ...r, anno: Number(r.anno), lat: Number(r.lat), lon: Number(r.lon), decennio: String(r.decennio) }));
+    S.world = world;
+    const sel = $('bt-album');
+    [...new Map(S.rows.map((r) => [r.album, r.anno]))].sort((a, b) => a[1] - b[1])
+      .forEach(([a, y]) => sel.append(new Option(`${a} (${y})`, a)));
+    drawLede(); drawMap(); drawTable(); drawBars(); drawRicorrenti(); drawDetail();
+    let rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawMap(); drawBars(); }, 150); });
+  }).catch(() => { $('bt-lede').textContent = 'Non è stato possibile caricare i dati della mappa.'; });
+})();
+</script>
+```
